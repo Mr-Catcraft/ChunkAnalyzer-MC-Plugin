@@ -1,5 +1,5 @@
 name: ChunkAnalyzer
-version: '1.0.1'
+version: '1.0.0'
 main: Core.chunkAnalyzer.ChunkAnalyzer
 api-version: '1.21'
 prefix: ChunkAnalyzer

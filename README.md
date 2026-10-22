@@ -1,38 +1,55 @@
-![Background](https://cdn.modrinth.com/data/kJgPPmXk/images/e3b5326187178c7c7ec7a318dde55e12b245043b.png)
-
 # ChunkAnalyzer
 
-**ChunkAnalyzer** is a lightweight and efficient plugin for Minecraft servers running **Spigot/Paper 1.21.1**. It empowers server administrators to monitor and optimize server performance by analyzing loaded chunks for potential lag sources, such as high entity counts, redstone contraptions, or resource-intensive blocks. Featuring a user-friendly GUI, configurable settings, and multi-language support, ChunkAnalyzer is a must-have tool for maintaining a smooth and lag-free server experience.
+A Paper, Spigot, and Bukkit plugin for Minecraft 1.21 - 26.3 that helps server administrators find and fix lag caused by loaded chunks.
 
-## ✨ Features
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.0.0-green)]()
+[![Platform](https://img.shields.io/badge/platform-Paper%20%7C%20Spigot%20%7C%20Bukkit-lightgrey)]()
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21_--_26.3-green)]()
 
-- ✅ **Chunk Monitoring**: Tracks entities, players, tile entities, armor stands, redstone components, hoppers, and more in loaded chunks.
-- 🚨 **Lag Machine Detection**: Identifies problematic chunks with excessive entities (>500), armor stands (>50), redstone blocks (>100), or hoppers (>20).
-- 📊 **GUI Menu**: Displays chunk data with load scores, world filters (Overworld, Nether, End), and clickable teleportation to inspect chunks.
-- 🌍 **Multi-Language Support**: Includes English (`en`) and Russian (`ru`) translations, customizable via `config.yml`.
-- 🔎 **Deep Analysis Option**: Scans for redstone, hoppers, updatable blocks, and light sources for detailed performance insights (toggleable).
-- 💾 **Data Caching**: Persists chunk data in `cache.yml` for fast access and reduced server load.
-- 🔄 **Background Scanning**: Scans chunks in batches of 5 every second, with a 30-second cooldown per chunk to minimize performance impact.
-- 📡 **Event Tracking**: Monitors entity spawns, despawns, teleports, and chunk load/unload events for real-time accuracy.
-- ⚙️ **Configurable**: Adjust scanning behavior, language, and display options in `config.yml`.
+## What is it
 
-## 📜 Commands
+ChunkAnalyzer scans loaded chunks and calculates a load score based on entities, tile entities, players, armor stands, redstone components, hoppers, updatable blocks, and light sources. It is built for server administrators who need to identify lag machines and heavy chunks without running a full profiler. The plugin works in the background, caches results, and exposes the data through an in-game GUI.
 
-| Command      | Description                           | Permission             |
-|--------------|---------------------------------------|------------------------|
-| `/ca menu`   | Opens the chunk analysis GUI.         | `chunkanalyzer.menu`   |
+The main difference from generic server profilers is the chunk-level view. You can sort chunks by load, filter by world, see exact coordinates, and teleport directly to the chunk center. Lag machine detection uses explicit thresholds, so a chunk with more than 500 entities, more than 50 armor stands, more than 100 redstone blocks, or more than 20 hoppers is flagged.
 
-## 🔍 Example Usage
+Deep analysis is optional. When enabled, the plugin also scans for redstone blocks, hoppers, updatable blocks, and light sources. On servers with thousands of loaded chunks, disabling deep analysis reduces CPU usage. Data is stored in `cache.yml`, and background scanning runs in batches of 5 chunks per second with a 30-second cooldown per chunk.
 
-- **Open the GUI**: Use `/ca menu` to view a list of chunks, color-coded by load score (green for low, yellow/orange/red for medium/high, magma for lag machines).
-- **Filter by World**: Click the Overworld, Nether, or End buttons to focus on specific worlds.
-- **Inspect Details**: Hover over a chunk item to see its entity count, player count, tile entities, and (if enabled) redstone/hopper details.
-- **Teleport**: Click a chunk to teleport to its center (highest safe Y-level). Example message: *Teleported to chunk [12, -34]*.
-- **Identify Lag**: Chunks flagged as lag machines show a warning: *Warning: Possible lag machine at [12, -34]*.
+Load scoring assigns 20 points per player, 1 point per non-player entity, 10 points per tile entity, and 2 points per armor stand. With deep analysis enabled, redstone blocks add 3 points, hoppers add 5 points, updatable blocks add 2 points, and light sources add 1 point.
 
-## ⚙️ Configuration
+## Features
 
-The plugin generates a `config.yml` file in `plugins/ChunkAnalyzer` with the following settings:
+- Monitors loaded chunks for entities, players, tile entities, armor stands, redstone components, hoppers, updatable blocks, and light sources.
+- Flags chunks as lag machines when thresholds are exceeded: `>500` entities, `>50` armor stands, `>100` redstone blocks, or `>20` hoppers.
+- Provides a GUI menu with world filters for Overworld, Nether, and The End, pagination, load score colors, and click-to-teleport.
+- Supports English and Russian translations out of the box. Additional languages can be added under `messages` in `config.yml`.
+- Offers optional deep analysis for redstone, hoppers, updatable blocks, and light sources. Disable it for better performance on large servers.
+- Caches chunk data in `cache.yml` to reduce redundant scans and keep the GUI responsive.
+- Scans chunks in the background in batches of 5 per second, with a 30-second cooldown per chunk.
+- Tracks entity spawns, despawns, teleports, and chunk load/unload events to keep data current.
+- Allows configuration of scanning behavior, language, and display options.
+
+## Installation
+
+1. Download the ChunkAnalyzer `1.0.0` JAR.
+2. Place the JAR in your server's `plugins` folder.
+3. Restart the server or load the plugin with a plugin manager.
+4. Edit `plugins/ChunkAnalyzer/config.yml` to match your server.
+5. Assign the `chunkanalyzer.menu` permission to administrators, for example through LuckPerms.
+
+No additional dependencies are required.
+
+## Usage
+
+| Command | Permission | Description |
+|---|---|---|
+| `/ca menu` | `chunkanalyzer.menu` | Opens the chunk analysis GUI. |
+
+After opening the GUI, use the world filter buttons to focus on Overworld, Nether, or The End. Chunks are sorted by load score and color-coded: green for low, yellow or orange for medium, red for high, and magma for likely lag machines. Hover over a chunk item to see entity count, player count, tile entities, and, when deep analysis is enabled, redstone and hopper details. Click a chunk to teleport to its center at the highest safe Y level. A warning is shown for chunks flagged as lag machines.
+
+## Configuration
+
+The plugin generates `plugins/ChunkAnalyzer/config.yml`. The most important settings are:
 
 ```yaml
 show-green-chunks: false
@@ -93,68 +110,24 @@ messages:
     click_to_teleport: "Нажмите для телепортации"
 ```
 
-### Key Settings
+`show-green-chunks` controls whether low-impact chunks with a score of 50 or less are displayed. Default is `false` to focus on problematic chunks. `deep-analyze` enables scanning for redstone, hoppers, updatable blocks, and light sources. Disable it on servers with many loaded chunks. `language` selects the message set. Add new languages under `messages` and set `language` to the corresponding key.
 
-- **show-green-chunks**: Set to `true` to display low-impact chunks (score ≤ 50). Default: `false` to focus on problematic chunks.
-- **deep-analyze**: Enable (`true`) to scan for redstone, hoppers, updatable blocks, and light sources. Disable for better performance on large servers.
-- **language**: Choose `en` (English), `ru` (Russian), or add custom languages under `messages`.
+## Compatibility
 
-## 📥 Installation
+- Minecraft: 1.21 - 26.3
+- Platform: Paper, Spigot, Bukkit
+- Java: any version supported by the server platform; no specific Java version is required
 
-1. Download the ChunkAnalyzer `.jar` from [SpigotMC/Modrinth, if available].
-2. Place the `.jar` in your server's `plugins` folder.
-3. Restart the server or load the plugin using a plugin manager.
-4. Edit `config.yml` in `plugins/ChunkAnalyzer` to customize settings.
-5. Assign the `chunkanalyzer.menu` permission to admins (e.g., via LuckPerms).
+No known incompatibilities with other plugins or libraries.
 
-## 🛠️ How It Works
+## Technologies
 
-- **Background Scanner**: Scans 5 chunks per second, respecting a 30-second cooldown per chunk to avoid lag.
-- **Load Scoring**:
-  - Players: 20 points each
-  - Non-player entities: 1 point each
-  - Tile entities: 10 points each
-  - Armor stands: 2 points each
-  - (With `deep-analyze`): Redstone blocks: 3 points, Hoppers: 5 points, Updatable blocks: 2 points, Light sources: 1 point
-- **Lag Detection**: Flags chunks as lag machines if they exceed thresholds for entities, armor stands, redstone, or hoppers.
-- **GUI**: Shows chunks sorted by score, with pagination and world filters. Chunks are color-coded (green/yellow/orange/red/magma) based on severity.
-- **Caching**: Saves data to `cache.yml` to reduce redundant scans.
+- Language: Java
+- Platform API: Bukkit, Spigot, Paper
+- Build: standard plugin JAR
+- Key dependencies: none
+- Storage: `cache.yml` for cached chunk data
 
-## 💡 Admin Tips
+## License
 
-- Disable `deep-analyze` on servers with thousands of loaded chunks to reduce CPU usage.
-- Prioritize magma-block chunks in the GUI, as they indicate severe lag risks.
-- Use world filters to focus on high-traffic areas like the Overworld.
-- Check the GUI during peak player times to catch lag sources early.
-
-## 🌐 Adding Languages
-
-To add a new language (e.g., Spanish):
-1. In `config.yml`, add a `messages.es` section.
-2. Copy the `en` or `ru` messages and translate them.
-3. Set `language: es`.
-
-Example:
-```yaml
-messages:
-  es:
-    player_only: "¡Este comando es solo para jugadores!"
-    usage: "Uso: /ca menu"
-    teleport: "Teletransportado al chunk [%s, %s]"
-    # ... other translations
-```
-
-## 🐞 Support & Issues
-
-If you have questions, bug reports, or feature requests, please contact: **mr_catcraft** on Discord. Please provide:
-- Server version (e.g., Paper 1.20.4)
-- Plugin version
-- Description of the issue
-- Relevant logs from `logs/latest.log`
-
-## ⚙️ Technical Notes
-
-- **Dependencies**: None. Works with Spigot/Paper 1.16.x - 1.21.1.
-- **Performance**: Uses `ConcurrentHashMap` and `ConcurrentLinkedQueue` for thread safety. Batch scanning and cooldowns minimize impact.
-- **Events**: Listens for entity spawns/despawns, teleports, chunk load/unload, and inventory clicks.
-- **Storage**: Chunk data is cached in `cache.yml` for persistence.
+This project is distributed under the [GNU General Public License v3.0](LICENSE).
